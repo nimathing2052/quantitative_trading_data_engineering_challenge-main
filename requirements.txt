@@ -1,0 +1,13 @@
+black==24.8.0
+click==8.1.7
+duckdb==1.1.2
+matplotlib==3.9.2
+pandera==0.20.3
+pandas==2.2.3
+pre-commit==3.8.0
+pyarrow==17.0.0
+pytest==8.3.3
+python-dateutil==2.9.0.post0
+rich==13.9.2
+ruff==0.6.9
+typer==0.12.5

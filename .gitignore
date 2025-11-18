@@ -1,0 +1,60 @@
+# ============================================
+# FlexPower Data Engineering Challenge
+# ============================================
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.pyo
+*.so
+*.egg
+*.egg-info/
+*.manifest
+*.spec
+
+# --- Virtual environments ---
+.env
+.venv
+env/
+venv/
+ENV/
+Pipfile.lock
+poetry.lock
+
+# --- IDEs & editors ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+
+# --- Data & database files ---
+data/inputs/*
+data/outputs/*
+data/warehouse/*
+!data/inputs/.gitkeep
+!data/outputs/.gitkeep
+!data/warehouse/.gitkeep
+
+# --- DuckDB files ---
+*.duckdb
+*.duckdb.wal
+
+# --- Logs & reports ---
+logs/
+*.log
+*.out
+*.tmp
+*.bak
+
+# --- Tests & coverage ---
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.mypy_cache/
+.cache/
+
+# --- Misc ---
+*.zip
+*.tar.gz
+*.ipynb_checkpoints/
