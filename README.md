@@ -185,6 +185,22 @@ You don’t need to complete everything — we evaluate based on completion leve
 
 Compute and report the **average delay (seconds)** between the timestamp published by the TSO and the actual time when data became available (`scraped_at_utc`). Store this metric in `traffic_light_metrics(day_utc, avg_delay_s)` and mention it in your README.
 
+**Implementation:** The delay metrics are automatically computed during ingestion and stored in the `traffic_light_metrics` table. The delay represents the time difference between when the signal was published (`ts_utc`) and when it was scraped/ingested (`scraped_at_utc`).
+
+**Viewing Delay Metrics:**
+
+```bash
+# After running ingestion, query the metrics table
+python -c "
+import duckdb
+con = duckdb.connect('data/warehouse/core.duckdb')
+metrics = con.execute('SELECT * FROM traffic_light_metrics ORDER BY day_utc DESC').fetchdf()
+print(metrics)
+"
+```
+
+**Note:** In replay mode, delays will be large since historical data is being ingested with current timestamps. In live API mode, delays should be minimal (typically < 2 minutes as per the exercise requirements).
+
 ### Suggested CLI
 
 ```bash

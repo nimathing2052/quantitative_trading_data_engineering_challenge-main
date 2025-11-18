@@ -1,3 +1,4 @@
+import os
 import sys
 import subprocess
 from pathlib import Path
@@ -10,11 +11,32 @@ import pytest
 def tmp_repo(tmp_path):
     """
     Isolated workspace with a fresh DuckDB path and output dir.
+    Sets up directory structure matching the repo layout for tests.
     """
     work = tmp_path
     db = work / "core.duckdb"
     out = work / "outputs"
     out.mkdir(exist_ok=True, parents=True)
+
+    # Set up data/inputs directory structure for CSV files
+    data_inputs = work / "data" / "inputs"
+    data_inputs.mkdir(parents=True, exist_ok=True)
+
+    # Create a minimal sample CSV for testing (if not provided via --csv)
+    sample_csv = data_inputs / "NRV_Saldo_Ampel.csv"
+    if not sample_csv.exists():
+        sample_csv.write_text(
+            "Datum;Zeit;Zeitzone;berechneter Quotient (je nach eingestelltem Aggregierungsintervall)\n"
+            "17.11.2025;00:01;CET;BLUE\n"
+            "17.11.2025;00:02;CET;GREEN_POS\n"
+            "17.11.2025;00:03;CET;YELLOW_POS\n",
+            encoding="utf-8",
+        )
+
+    # Set up data/warehouse directory for database
+    data_warehouse = work / "data" / "warehouse"
+    data_warehouse.mkdir(parents=True, exist_ok=True)
+
     return {"workdir": work, "db_path": str(db), "outdir": str(out)}
 
 
@@ -23,8 +45,20 @@ def run_cli(args, cwd=None):
     Run `python -m challenge.cli ...` and fail fast on non-zero exit.
     The candidate's CLI should implement the subcommands used in tests.
     """
+    # Find repo root (where src/ directory is)
+    repo_root = Path(__file__).resolve().parents[1]
+    src_path = repo_root / "src"
+
+    # Set PYTHONPATH to include src directory
+    env = os.environ.copy()
+    current_pythonpath = env.get("PYTHONPATH", "")
+    if current_pythonpath:
+        env["PYTHONPATH"] = f"{src_path}:{current_pythonpath}"
+    else:
+        env["PYTHONPATH"] = str(src_path)
+
     cmd = [sys.executable, "-m", "challenge.cli"] + list(args)
-    proc = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    proc = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
     if proc.returncode != 0:
         raise AssertionError(
             "Command failed: {cmd}\nCWD: {cwd}\nSTDOUT:\n{out}\nSTDERR:\n{err}".format(
